@@ -5,12 +5,17 @@ import Bytes
 
 /// WHATWG URL serializer. https://url.spec.whatwg.org/#url-serializing
 enum Serializer {
+    private static let specialSchemes: Set<String> = ["http", "https", "ws", "wss", "ftp", "file"]
+
     static func serialize(_ uri: URI) -> Bytes {
         var out = Bytes(reservingCapacity: 64)
         out.append(contentsOf: uri.scheme.utf8)
         out.append(0x3A) // ':'
 
-        if uri.host != nil {
+        let isSpecial = specialSchemes.contains(uri.scheme)
+        let hasAuthority = uri.host != nil || isSpecial
+
+        if hasAuthority {
             out.append(0x2F)
             out.append(0x2F)
             if !uri.username.isEmpty || !uri.password.isEmpty {
@@ -30,14 +35,20 @@ enum Serializer {
             }
         }
 
-        if uri.path.isEmpty {
-            if uri.host != nil {
-                out.append(0x2F) // '/'
+        if hasAuthority {
+            if uri.path.isEmpty {
+                out.append(0x2F)
+            } else {
+                for seg in uri.path {
+                    out.append(0x2F)
+                    out.append(contentsOf: PercentEncoding.encode(seg, in: .path).utf8)
+                }
             }
         } else {
+            // Opaque path (non-special scheme, no authority): emit raw segments
+            // without leading or interleaving slashes.
             for seg in uri.path {
-                out.append(0x2F)
-                out.append(contentsOf: PercentEncoding.encode(seg, in: .path).utf8)
+                out.append(contentsOf: PercentEncoding.encode(seg, in: .c0).utf8)
             }
         }
 

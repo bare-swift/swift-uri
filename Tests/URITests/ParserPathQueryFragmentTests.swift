@@ -8,7 +8,9 @@ struct ParserPathQueryFragmentTests {
     @Test("empty path on http://example.com")
     func emptyPath() throws {
         let u = try URI.parse("http://example.com")
-        #expect(u.path == [])
+        // Per WHATWG, the empty trailing segment is preserved so the path
+        // round-trips back to "/" via the serializer.
+        #expect(u.path == [""])
     }
 
     @Test("single segment path")

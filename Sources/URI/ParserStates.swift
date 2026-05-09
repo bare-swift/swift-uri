@@ -227,14 +227,12 @@ extension ParserContext {
 
     mutating func addPathSegment(_ seg: String) {
         switch seg {
-        case "":
-            break
         case ".":
-            break
+            break  // dot segment dropped per WHATWG path-state
         case "..":
             if !path.isEmpty { path.removeLast() }
         default:
-            path.append(seg)
+            path.append(seg)  // empties preserved (trailing slash, "//")
         }
     }
 
