@@ -5,9 +5,16 @@ import Bytes
 
 /// Sendable, Foundation-free WHATWG URL parser + serializer.
 ///
-/// See ``URI/parse(_:)`` for the entry point. The full struct definition
-/// (with components, Host enum, IPv6Address) lands as the package matures.
+/// See ``URI/parse(_:)`` for the entry point.
 public struct URI: Sendable, Equatable, Hashable {
-    // Definition completed in Task 10.
+    /// The host component of an authority.
+    public enum Host: Sendable, Equatable, Hashable {
+        case domain(String)
+        case ipv4(UInt32)
+        case ipv6(IPv6Address)
+        case opaque(String)
+    }
+
+    // Full struct body fills in Task 10.
     private init() {}
 }
