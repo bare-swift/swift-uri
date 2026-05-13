@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-05-13
+
+### Added
+- `URI.Host.asciiDomain: String?` — ACE (Punycode) form of a `.domain(_)` host. Wraps swift-idna 0.1.0's `IDNA.toASCII`. Returns `nil` for `.ipv4` / `.ipv6` / `.opaque` hosts.
+- `URI.Host.unicodeDomain: String?` — Unicode-decoded form of a `.domain(_)` host. Decodes `xn--*` labels via swift-idna; malformed labels pass through raw (matches WHATWG URL § 3.5 "rendering" behavior).
+- 13 tests covering accessor behavior on Unicode / ACE / mixed / non-domain hosts plus composition round-trip.
+
+### Changed
+- swift-idna 0.1.0 added as a direct dependency (Phase 13 Tranche 13C per RFC-0018).
+
+### Unchanged
+- `URI.parse` and `URI.serialized` behavior is bit-for-bit identical to v0.1. v0.2 is purely additive on the READ side.
+- All v0.1 tests still pass (100 tests in 16 suites).
+- The v0.1 parser continues to throw `URIError.idnaNotSupported` for Unicode hostnames; callers must pre-encode via `IDNA.toASCII` (or compose `URI(host: .domain(ace), ...)` directly). Auto-encode during parse is a v0.3 decision.
+
+### Notes
+- Pre-normalization (lowercase + NFC) remains the caller's responsibility per swift-idna v0.1's scope cut (UTS #46 deferred to swift-idna v0.2). v0.3 may integrate UTS #46 mapping once swift-idna v0.2 ships.
+
 ## [0.1.0] - 2026-05-09
 
 ### Added

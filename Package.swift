@@ -12,13 +12,15 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-docc-plugin.git", from: "1.4.0"),
-        .package(url: "https://github.com/bare-swift/swift-bytes.git", from: "0.1.0")
+        .package(url: "https://github.com/bare-swift/swift-bytes.git", from: "0.1.0"),
+        .package(url: "https://github.com/bare-swift/swift-idna.git", from: "0.1.0")
     ],
     targets: [
         .target(
             name: "URI",
             dependencies: [
-                .product(name: "Bytes", package: "swift-bytes")
+                .product(name: "Bytes", package: "swift-bytes"),
+                .product(name: "IDNA", package: "swift-idna")
             ]
         ),
         .testTarget(
