@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+import IDNA
 import Testing
 @testable import URI
 
@@ -28,7 +29,7 @@ struct URIErrorTests {
             .invalidIPv4("x"),
             .invalidIPv6("x"),
             .invalidPercentEncoding("x"),
-            .idnaNotSupported("x"),
+            .idnaProcessing(.labelTooLong),
             .malformedURL("x"),
         ]
         for i in 0..<xs.count {

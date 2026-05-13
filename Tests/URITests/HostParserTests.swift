@@ -29,10 +29,14 @@ struct HostParserTests {
         if case .opaque(let s) = h { #expect(s == "example.com") } else { Issue.record("expected opaque") }
     }
 
-    @Test("non-ASCII host on special scheme → idnaNotSupported")
-    func nonASCIIDomain() {
-        #expect(throws: URIError.idnaNotSupported("példa.com")) {
-            try HostParser.parse("példa.com", isSpecial: true)
+    @Test("non-ASCII host on special scheme auto-encodes via UTS #46 (v0.3)")
+    func nonASCIIDomain() throws(URIError) {
+        let h = try HostParser.parse("példa.com", isSpecial: true)
+        if case .domain(let s) = h {
+            #expect(s.hasPrefix("xn--"))
+            #expect(s.hasSuffix(".com"))
+        } else {
+            Issue.record("expected .domain, got \(h)")
         }
     }
 

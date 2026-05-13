@@ -103,7 +103,7 @@ struct WPTRoundTripTests {
         ("http://[::1", nil),            // unclosed IPv6 bracket
         ("http://example.com:99999/", nil), // port out of range
         ("http://example.com:abc/", nil),   // non-numeric port
-        ("http://exámple.com/", nil),    // non-ASCII host → idnaNotSupported
+        // ("http://exámple.com/", ...) — v0.3 auto-encodes via UTS #46; no longer rejected.
     ]
 
     @Test("WPT round-trip cases", arguments: cases)

@@ -77,10 +77,8 @@ struct HostIDNATests {
 
     @Test("parse pre-encoded ACE then access unicodeDomain")
     func parseACEAndDecode() throws {
-        // v0.1 parser rejects Unicode hostnames (.idnaNotSupported); callers
-        // must pre-encode to ACE via IDNA.toASCII before parse. v0.2 closes
-        // this gap on the READ side only — the parse path stays as-is per
-        // v0.2 design. Auto-encode in parse is a v0.3 decision.
+        // v0.3: parser auto-encodes Unicode hostnames via UTS #46. ACE input
+        // also still works — it round-trips through IDNA.toASCII unchanged.
         let uri = try URI.parse("https://xn--bcher-kva.example/")
         #expect(uri.host == .domain("xn--bcher-kva.example"))
         #expect(uri.host?.asciiDomain == "xn--bcher-kva.example")
@@ -96,5 +94,41 @@ struct HostIDNATests {
         let uri = URI(scheme: "https", host: host, path: [""])
         #expect(uri.host?.asciiDomain == "xn--bcher-kva.example")
         #expect(uri.host?.unicodeDomain == "bücher.example")
+    }
+
+    @Test("v0.3: parse Unicode hostname auto-encodes via UTS #46")
+    func parseUnicodeHostnameAutoEncodes() throws {
+        let uri = try URI.parse("https://Bücher.Example/")
+        #expect(uri.host?.asciiDomain == "xn--bcher-kva.example")
+        #expect(uri.host?.unicodeDomain == "bücher.example")
+    }
+
+    @Test("v0.3: multi-label Unicode hostname auto-encodes")
+    func parseMultiLabelUnicode() throws {
+        let uri = try URI.parse("https://例子.müller/")
+        #expect(uri.host?.asciiDomain?.hasPrefix("xn--") == true)
+        #expect(uri.host?.unicodeDomain == "例子.müller")
+    }
+
+    @Test("v0.3: case-different Unicode hostname normalizes")
+    func parseCaseDifferentNormalizes() throws {
+        let lower = try URI.parse("https://bücher.example/")
+        let upper = try URI.parse("https://BÜCHER.example/")
+        #expect(lower.host?.asciiDomain == upper.host?.asciiDomain)
+    }
+
+    @Test("v0.3: disallowed character throws idnaProcessing")
+    func parseDisallowedThrowsIDNAProcessing() {
+        let bad = String(Unicode.Scalar(0xFDD0)!)
+        let input = "https://a" + bad + "b.com/"
+        do {
+            _ = try URI.parse(input)
+            Issue.record("Expected throw")
+        } catch URIError.idnaProcessing(let idnaError) {
+            if case .disallowedCharacter = idnaError { /* expected */ }
+            else { Issue.record("Wrong inner IDNAError: \(idnaError)") }
+        } catch {
+            Issue.record("Wrong error: \(error)")
+        }
     }
 }

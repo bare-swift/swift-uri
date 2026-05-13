@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-05-13
+
+### Added
+- **Unicode hostname auto-encode at parse time.** `URI.parse(_:)` now applies `IDNA.toASCII(_:)` (UTS #46 + NFC, via swift-idna 0.2) automatically when the host portion of a special-scheme URL contains non-ASCII. The stored `.domain(_)` host is the ACE form; `URI.Host.unicodeDomain` decodes back. Closes the Phase 4 IDNA deferral end-to-end.
+- 4 new tests covering parse + auto-encode (single label, multi-label, case-normalization, disallowed-character error path).
+
+### Changed
+- **BREAKING: `URIError.idnaNotSupported(String)` is replaced by `URIError.idnaProcessing(IDNAError)`.** Adopters that previously caught `.idnaNotSupported` now catch `.idnaProcessing` and may inspect the wrapped `IDNAError` for the specific cause (`disallowedCharacter`, `invalidPunycode`, `labelTooLong`, etc.).
+- `URI.Host.asciiDomain: String?` now encodes on demand via UTS #46 (was unchanged-from-stored in v0.2). Pure-ASCII domains still pass through unchanged. Returns `nil` on UTS #46 encode failure (rather than throwing — keeps the property-accessor API).
+
+### Dependencies
+- swift-idna bumped 0.1.0 → 0.2.0 (UTS #46 + NFC).
+
+### Migration (v0.2 → v0.3)
+- Replace `catch URIError.idnaNotSupported(let s)` with `catch URIError.idnaProcessing(let idnaError)` (or wildcard `catch URIError.idnaProcessing` if the inner cause is uninteresting).
+- Adopters that previously pre-encoded hostnames with `IDNA.toASCII` before `URI.parse(_:)` can now pass the Unicode form directly; the parser handles it.
+
+### Phase 15
+- Tranche 15B (stretch) of [RFC-0020](https://github.com/bare-swift/bare-swift/blob/main/rfcs/0020-phase-15-anchor-swift-idna-uts46.md). Phase 15 closes — swift-uri's Phase 4 IDNA deferral is now fully resolved.
+
 ## [0.2.0] - 2026-05-13
 
 ### Added

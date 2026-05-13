@@ -6,17 +6,13 @@ import IDNA
 extension URI.Host {
     /// ACE (Punycode) form of a domain host, or `nil` for non-domain hosts.
     ///
-    /// Pure-ASCII domains pass through unchanged. Unicode domains get each
-    /// label Punycode-encoded with `xn--` prefix added per RFC 3492 + RFC 5891.
-    ///
-    /// Pre-normalization (lowercase, NFC) is the caller's responsibility
-    /// in v0.2 — swift-idna v0.1's caveat carries through. v0.3 may
-    /// integrate UTS #46 mapping once swift-idna v0.2 ships.
+    /// Pure-ASCII domains pass through unchanged. Unicode domains are
+    /// UTS #46-encoded on demand via swift-idna 0.2 (v0.3 onwards — the
+    /// non-throwing accessor surfaces encode failures as `nil`).
+    /// Returns `nil` for IPv4 / IPv6 / opaque hosts.
     public var asciiDomain: String? {
-        if case .domain(let s) = self {
-            return IDNA.toASCII(s)
-        }
-        return nil
+        guard case .domain(let s) = self else { return nil }
+        return try? IDNA.toASCII(s)
     }
 
     /// Unicode-decoded form of a domain host, or `nil` for non-domain hosts.

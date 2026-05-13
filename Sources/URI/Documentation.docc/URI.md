@@ -5,8 +5,8 @@ Sendable, Foundation-free WHATWG URL parser + serializer.
 ## Overview
 
 `swift-uri` parses and serializes URLs per the WHATWG URL Living Standard.
-Pure parser/serializer — no networking, no IDNA Unicode handling in v0.1
-(ASCII-only hosts).
+Pure parser/serializer — no networking. From v0.3 onwards, Unicode hostnames
+auto-encode at parse time via swift-idna 0.2 (UTS #46 + NFC).
 
 ```swift
 import URI
