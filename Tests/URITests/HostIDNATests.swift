@@ -131,4 +131,25 @@ struct HostIDNATests {
             Issue.record("Wrong error: \(error)")
         }
     }
+
+    @Test("v0.5: UTS #46 validity rejects a joiner between Latin letters")
+    func parseInvalidJoinerThrows() {
+        #expect(throws: URIError.idnaProcessing(.invalidJoiner)) {
+            try URI.parse("https://a\u{200D}b\u{00FC}.com/")
+        }
+    }
+
+    @Test("v0.5: UTS #46 validity rejects a bidi rule break")
+    func parseBidiBreakThrows() {
+        // An LTR label starting with a digit in a name with Hebrew.
+        #expect(throws: URIError.idnaProcessing(.bidiRule)) {
+            try URI.parse("https://1a.\u{05D0}\u{05D1}/")
+        }
+    }
+
+    @Test("v0.5: hyphens are not checked (WHATWG, beStrict false)")
+    func parseLeadingHyphenUnicode() throws {
+        let uri = try URI.parse("https://-b\u{00FC}cher-.example/")
+        #expect(uri.host?.asciiDomain?.hasPrefix("xn---") == true)
+    }
 }
