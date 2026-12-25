@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-25
 
 ### Changed
 - **BREAKING: depends on swift-idna 0.3** ([RFC-0057](https://github.com/bare-swift/bare-swift/blob/main/rfcs/0057-idna-validity.md)). `URIError.idnaProcessing` wraps `IDNAError`, which has six new cases, so exhaustive switches over it need updating.
