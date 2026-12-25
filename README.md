@@ -9,7 +9,7 @@ Part of the [bare-swift](https://github.com/bare-swift) ecosystem. Phase 4 Tranc
 ## Install
 
 ```swift
-.package(url: "https://github.com/bare-swift/swift-uri.git", from: "0.4.0")
+.package(url: "https://github.com/bare-swift/swift-uri.git", from: "0.5.0")
 ```
 
 ```swift
@@ -34,7 +34,7 @@ print(url.fragment)            // "section"
 // Round-trip back to wire form (Bytes for HTTP).
 let payload: Bytes = url.serialized()
 
-// v0.3: Unicode hostnames auto-encode at parse time via swift-idna 0.2 (UTS #46 + NFC).
+// Unicode hostnames auto-encode at parse time via swift-idna (UTS #46 with its validity checks).
 let unicode = try URI.parse("https://Bücher.Example/")
 unicode.host?.asciiDomain   // "xn--bcher-kva.example"
 unicode.host?.unicodeDomain // "bücher.example"
@@ -47,6 +47,8 @@ unicode.host?.unicodeDomain // "bücher.example"
 **v0.2 adds:** `URI.Host.asciiDomain` and `URI.Host.unicodeDomain` IDNA-aware accessors via swift-idna 0.1.0.
 
 **v0.3 adds:** Unicode hostname auto-encode at parse time via swift-idna 0.2 (UTS #46 + NFC). `URI.parse("https://Bücher.Example/")` now succeeds — the host stores the ACE form. **Breaking:** `URIError.idnaNotSupported` → `URIError.idnaProcessing(IDNAError)`.
+
+**v0.5 adds:** the UTS #46 validity checks from swift-idna 0.3 (bidi rule, joiners, combining marks, `xn--` labels). Hyphens are not checked, as in the URL Standard.
 
 **Out of scope (deferred to v0.4 or later):**
 - Bidi rule (RFC 5893) and ContextJ/O rules. Awaits swift-idna v0.3.
